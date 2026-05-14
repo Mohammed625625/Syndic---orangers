@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a6b4a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Syndic">
+<title>Syndic Les Orangers</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f1923;
+  --bg2: #162230;
+  --bg3: #1e2f3e;
+  --card: #1a2a38;
+  --green: #1a6b4a;
+  --green-light: #22c47a;
+  --green-dim: #1a3d2e;
+  --amber: #e8a020;
+  --amber-dim: #3a2a08;
+  --red: #e05555;
+  --red-dim: #3a1515;
+  --blue: #3a8fd4;
+  --blue-dim: #0e2640;
+  --text: #e8edf2;
+  --text2: #8fa3b4;
+  --text3: #4d6478;
+  --border: rgba(255,255,255,0.07);
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; background: var(--bg); }
+body { font-family: 'DM Sans', sans-serif; color: var(--text); display: flex; flex-direction: column; }
+
+/* LOGIN */
+#login-screen {
+  position: fixed; inset: 0; background: var(--bg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 2rem; z-index: 200;
+}
+.login-logo {
+  width: 72px; height: 72px; border-radius: 20px;
+  background: var(--green); display: flex; align-items: center; justify-content: center;
+  font-size: 32px; margin-bottom: 1.5rem;
+}
+.login-title { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+.login-sub { font-size: 14px; color: var(--text2); margin-bottom: 2.5rem; }
+.login-card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); padding: 1.5rem; width: 100%; max-width: 340px; }
+.login-card label { font-size: 12px; color: var(--text2); display: block; margin-bottom: 6px; margin-top: 1rem; }
+.login-card label:first-child { margin-top: 0; }
+.login-card input, .login-card select {
+  width: 100%; padding: 12px 14px; background: var(--bg2);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  color: var(--text); font-size: 15px; font-family: inherit; outline: none;
+}
+.login-card input:focus { border-color: var(--green-light); }
+.btn-login {
+  width: 100%; padding: 14px; background: var(--green); color: #fff;
+  border: none; border-radius: var(--radius-sm); font-size: 16px; font-weight: 600;
+  margin-top: 1.5rem; cursor: pointer; font-family: inherit;
+}
+.login-hint { font-size: 12px; color: var(--text3); text-align: center; margin-top: 1rem; }
+
+/* HEADER */
+#app-header {
+  background: var(--bg2); border-bottom: 1px solid var(--border);
+  padding: 0.75rem 1rem; display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.header-title { font-size: 16px; font-weight: 600; }
+.header-sub { font-size: 11px; color: var(--text2); margin-top: 1px; }
+.header-avatar {
+  width: 36px; height: 36px; border-radius: 50%; background: var(--green);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 600; cursor: pointer; color: #fff;
+}
+
+/* CONTENT */
+#app-content { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 80px; }
+
+/* BOTTOM NAV */
+#bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: var(--bg2); border-top: 1px solid var(--border);
+  display: flex; z-index: 50;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.nav-item {
+  flex: 1; padding: 10px 4px 8px; display: flex; flex-direction: column;
+  align-items: center; gap: 4px; cursor: pointer; border: none;
+  background: transparent; color: var(--text3); font-size: 10px; font-family: inherit;
+}
+.nav-item.active { color: var(--green-light); }
+.nav-icon { font-size: 22px; }
+
+/* SECTIONS */
+.section { display: none; padding: 1rem; }
+.section.active { display: block; }
+
+/* CARDS */
+.card {
+  background: var(--card); border-radius: var(--radius);
+  border: 1px solid var(--border); padding: 1rem; margin-bottom: 12px;
+}
+.card-title { font-size: 13px; font-weight: 600; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+
+/* STAT ROW */
+.stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.stat-box { background: var(--bg3); border-radius: var(--radius-sm); padding: 14px 12px; }
+.stat-label { font-size: 11px; color: var(--text2); margin-bottom: 4px; }
+.stat-value { font-size: 20px; font-weight: 600; color: var(--text); line-height: 1; }
+.stat-meta { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+/* BADGE */
+.badge {
+  display: inline-flex; align-items: center; padding: 3px 9px;
+  border-radius: 99px; font-size: 11px; font-weight: 500;
+}
+.b-green { background: var(--green-dim); color: var(--green-light); }
+.b-red { background: var(--red-dim); color: var(--red); }
+.b-amber { background: var(--amber-dim); color: var(--amber); }
+.b-blue { background: var(--blue-dim); color: var(--blue); }
+
+/* PROGRESS */
+.progress { height: 5px; background: var(--bg2); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+.progress-fill { height: 100%; border-radius: 3px; background: var(--green-light); transition: width 0.4s; }
+
+/* LIST ITEMS */
+.list-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid var(--border);
+}
+.list-item:last-child { border-bottom: none; }
+.list-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.list-main { flex: 1; min-width: 0; }
+.list-title { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.list-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.list-right { text-align: right; flex-shrink: 0; }
+.list-amount { font-size: 14px; font-weight: 600; font-family: 'DM Mono', monospace; }
+.list-date { font-size: 11px; color: var(--text3); }
+
+/* APT GRID */
+.apt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.apt-cell {
+  background: var(--bg3); border-radius: var(--radius-sm);
+  border: 1px solid var(--border); padding: 10px 8px; text-align: center; cursor: pointer;
+  transition: border-color 0.15s;
+}
+.apt-cell.paid { border-color: #1a6b4a; background: #0d2319; }
+.apt-cell.late { border-color: #6b1a1a; background: #230d0d; }
+.apt-cell.partial { border-color: #6b4a1a; background: #231a0d; }
+.apt-num { font-size: 16px; font-weight: 600; }
+.apt-name { font-size: 10px; color: var(--text2); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.apt-dot { width: 6px; height: 6px; border-radius: 50%; margin: 5px auto 0; }
+
+/* FORMS */
+.form-group { margin-bottom: 12px; }
+.form-group label { font-size: 12px; color: var(--text2); display: block; margin-bottom: 6px; }
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%; padding: 12px 14px; background: var(--bg2);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  color: var(--text); font-size: 15px; font-family: inherit; outline: none;
+}
+.form-group input:focus, .form-group select:focus { border-color: var(--green-light); }
+.form-group textarea { height: 80px; resize: none; }
+.btn {
+  padding: 12px 20px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+  background: var(--bg3); color: var(--text); font-size: 14px; font-weight: 500;
+  font-family: inherit; cursor: pointer; width: 100%; margin-top: 4px;
+}
+.btn-green { background: var(--green); border-color: var(--green); color: #fff; }
+.btn-red { background: var(--red-dim); border-color: var(--red); color: var(--red); }
+
+/* MODAL */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+  z-index: 150; display: none; align-items: flex-end; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal-sheet {
+  background: var(--bg2); border-radius: 20px 20px 0 0;
+  border: 1px solid var(--border); padding: 1.25rem;
+  width: 100%; max-height: 85vh; overflow-y: auto;
+}
+.modal-handle { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 1rem; }
+.modal-title { font-size: 17px; font-weight: 600; margin-bottom: 1rem; }
+
+/* TOAST */
+#toast {
+  position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--green); color: #fff; padding: 10px 20px; border-radius: 99px;
+  font-size: 13px; font-weight: 500; opacity: 0; transition: all 0.3s; z-index: 300;
+  white-space: nowrap; pointer-events: none;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* SECTION HEADER */
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.section-header h2 { font-size: 20px; font-weight: 600; }
+.section-header .add-btn {
+  width: 36px; height: 36px; border-radius: 50%; background: var(--green);
+  border: none; color: #fff; font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1;
+}
+
+/* ROLE BADGE */
+.role-chip {
+  font-size: 11px; font-weight: 500; padding: 2px 8px; border-radius: 99px;
+  background: var(--green-dim); color: var(--green-light); display: inline-block; margin-left: 6px;
+}
+
+/* INSTALL BANNER */
+#install-banner {
+  display: none; background: var(--green-dim); border: 1px solid var(--green);
+  border-radius: var(--radius-sm); padding: 12px; margin: 0.75rem 1rem;
+  align-items: center; gap: 10px;
+}
+#install-banner.visible { display: flex; }
+.install-text { flex: 1; font-size: 13px; }
+.install-text strong { color: var(--green-light); }
+.install-btn {
+  background: var(--green); color: #fff; border: none; border-radius: 8px;
+  padding: 8px 14px; font-size: 13px; font-family: inherit; cursor: pointer; font-weight: 500; white-space: nowrap;
+}
+</style>
+</head>
+<body>
+
+<!-- INSTALL BANNER -->
+<div id="install-banner">
+  <div class="install-text"><strong>Installer l'app</strong><br>Ajoutez à l'écran d'accueil</div>
+  <button class="install-btn" onclick="installApp()">Installer</button>
+  <button style="background:none;border:none;color:var(--text2);font-size:18px;cursor:pointer;padding:4px;" onclick="document.getElementById('install-banner').classList.remove('visible')">✕</button>
+</div>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-logo">🏢</div>
+  <div class="login-title">Résidence Les Orangers</div>
+  <div class="login-sub">Application Syndic</div>
+  <div class="login-card">
+    <label>Connexion en tant que</label>
+    <select id="login-role">
+      <option value="syndic">Syndic (gestionnaire)</option>
+      <option value="proprio">Propriétaire</option>
+    </select>
+    <div id="proprio-select-wrap" style="display:none;">
+      <label>Votre appartement</label>
+      <select id="login-apt"></select>
+    </div>
+    <label>Code d'accès</label>
+    <input type="password" id="login-pwd" placeholder="••••••" maxlength="6">
+    <button class="btn-login" onclick="doLogin()">Se connecter</button>
+    <div class="login-hint">Syndic: 1234 · Propriétaires: 0000</div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div id="app-header" style="display:none;">
+  <div>
+    <div class="header-title">Les Orangers <span id="role-chip" class="role-chip"></span></div>
+    <div class="header-sub" id="header-sub">Mai 2025</div>
+  </div>
+  <div class="header-avatar" id="user-avatar" onclick="logout()">S</div>
+</div>
+
+<!-- CONTENT -->
+<div id="app-content" style="display:none;">
+
+  <!-- DASHBOARD -->
+  <div id="tab-dashboard" class="section active">
+    <div class="stat-row">
+      <div class="stat-box">
+        <div class="stat-label">Charges perçues</div>
+        <div class="stat-value" id="s-percu">—</div>
+        <div class="stat-meta" id="s-percu-m"></div>
+        <div class="progress"><div class="progress-fill" id="s-prog" style="width:0%"></div></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Solde trésorerie</div>
+        <div class="stat-value" id="s-solde">—</div>
+        <div class="stat-meta">Réserve incluse</div>
+      </div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-box">
+        <div class="stat-label">Incidents ouverts</div>
+        <div class="stat-value" id="s-inc">—</div>
+        <div class="stat-meta" id="s-inc-m"></div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Paiements en retard</div>
+        <div class="stat-value" id="s-late">—</div>
+        <div class="stat-meta">appartements</div>
+      </div>
+    </div>
+
+    <div class="card" id="late-card">
+      <div class="card-title">⚠ Retards de paiement</div>
+      <div id="late-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🕐 Derniers événements</div>
+      <div id="event-list"></div>
+    </div>
+  </div>
+
+  <!-- APPARTEMENTS -->
+  <div id="tab-appartements" class="section">
+    <div class="section-header">
+      <h2>Appartements</h2>
+      <div style="display:flex;gap:8px;font-size:11px;color:var(--text2);">
+        <span>🟢 payé</span><span>🟡 partiel</span><span>🔴 retard</span>
+      </div>
+    </div>
+    <div class="apt-grid" id="apt-grid"></div>
+  </div>
+
+  <!-- CHARGES -->
+  <div id="tab-charges" class="section">
+    <div class="section-header">
+      <h2>Charges</h2>
+    </div>
+
+    <div class="card" id="syndic-pay-form">
+      <div class="card-title">💳 Enregistrer un paiement</div>
+      <div class="form-group">
+        <label>Appartement</label>
+        <select id="pay-apt"></select>
+      </div>
+      <div class="form-group">
+        <label>Montant (MAD)</label>
+        <input type="number" id="pay-amount" placeholder="600" inputmode="numeric">
+      </div>
+      <div class="form-group">
+        <label>Mois</label>
+        <select id="pay-month">
+          <option>Janvier</option><option>Février</option><option>Mars</option>
+          <option>Avril</option><option selected>Mai</option><option>Juin</option>
+          <option>Juillet</option><option>Août</option><option>Septembre</option>
+          <option>Octobre</option><option>Novembre</option><option>Décembre</option>
+        </select>
+      </div>
+      <button class="btn btn-green" onclick="enregistrerPaiement()">✓ Enregistrer</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📋 Historique</div>
+      <div id="paiements-list"></div>
+    </div>
+  </div>
+
+  <!-- TRÉSORERIE (syndic only) -->
+  <div id="tab-tresorerie" class="section">
+    <div class="section-header">
+      <h2>Trésorerie</h2>
+      <button class="add-btn" onclick="openDepenseModal()">+</button>
+    </div>
+    <div class="stat-row">
+      <div class="stat-box">
+        <div class="stat-label">Recettes</div>
+        <div class="stat-value" id="t-rec">—</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Dépenses</div>
+        <div class="stat-value" id="t-dep">—</div>
+      </div>
+    </div>
+    <div class="stat-row">
+      <div class="stat-box">
+        <div class="stat-label">Solde</div>
+        <div class="stat-value" id="t-sol">—</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Réserve</div>
+        <div class="stat-value">8 500</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">📤 Dernières dépenses</div>
+      <div id="depenses-list"></div>
+    </div>
+  </div>
+
+  <!-- INCIDENTS -->
+  <div id="tab-incidents" class="section">
+    <div class="section-header">
+      <h2>Incidents</h2>
+      <button class="add-btn" onclick="openIncidentModal()">+</button>
+    </div>
+    <div id="incidents-list"></div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<div id="bottom-nav" style="display:none;">
+  <button class="nav-item active" onclick="showTab('dashboard', this)">
+    <span class="nav-icon">🏠</span>
+    <span>Accueil</span>
+  </button>
+  <button class="nav-item" onclick="showTab('appartements', this)">
+    <span class="nav-icon">🏢</span>
+    <span>Apparts</span>
+  </button>
+  <button class="nav-item" onclick="showTab('charges', this)">
+    <span class="nav-icon">💳</span>
+    <span>Charges</span>
+  </button>
+  <button class="nav-item" id="nav-tresorerie" onclick="showTab('tresorerie', this)">
+    <span class="nav-icon">💰</span>
+    <span>Trésor.</span>
+  </button>
+  <button class="nav-item" onclick="showTab('incidents', this)">
+    <span class="nav-icon">⚠</span>
+    <span>Incidents</span>
+  </button>
+</div>
+
+<!-- MODAL APT -->
+<div class="modal-overlay" id="apt-modal" onclick="if(event.target===this)closeModal('apt-modal')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="apt-modal-title">Appartement</div>
+    <div id="apt-modal-body"></div>
+    <button class="btn" style="margin-top:12px;" onclick="closeModal('apt-modal')">Fermer</button>
+  </div>
+</div>
+
+<!-- MODAL DÉPENSE -->
+<div class="modal-overlay" id="dep-modal" onclick="if(event.target===this)closeModal('dep-modal')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Nouvelle dépense</div>
+    <div class="form-group">
+      <label>Description</label>
+      <input type="text" id="dep-desc" placeholder="Ex: Nettoyage escaliers">
+    </div>
+    <div class="form-group">
+      <label>Montant (MAD)</label>
+      <input type="number" id="dep-amount" placeholder="500" inputmode="numeric">
+    </div>
+    <div class="form-group">
+      <label>Catégorie</label>
+      <select id="dep-cat">
+        <option>Entretien</option><option>Électricité</option><option>Eau</option>
+        <option>Gardiennage</option><option>Réparations</option><option>Administratif</option>
+      </select>
+    </div>
+    <button class="btn btn-green" onclick="ajouterDepense()">✓ Ajouter</button>
+    <button class="btn" style="margin-top:8px;" onclick="closeModal('dep-modal')">Annuler</button>
+  </div>
+</div>
+
+<!-- MODAL INCIDENT -->
+<div class="modal-overlay" id="inc-modal" onclick="if(event.target===this)closeModal('inc-modal')">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Signaler un incident</div>
+    <div class="form-group">
+      <label>Zone / Appartement</label>
+      <select id="inc-zone">
+        <option>Parties communes</option>
+        <option>Parking</option>
+        <option>Toiture</option>
+        <option>Escaliers</option>
+        <option>Ascenseur</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="inc-desc" placeholder="Décrivez le problème..."></textarea>
+    </div>
+    <div class="form-group">
+      <label>Priorité</label>
+      <select id="inc-priority">
+        <option value="haute">🔴 Haute</option>
+        <option value="moyenne" selected>🟡 Moyenne</option>
+        <option value="faible">🔵 Faible</option>
+      </select>
+    </div>
+    <button class="btn btn-green" onclick="signalerIncident()">✓ Signaler</button>
+    <button class="btn" style="margin-top:8px;" onclick="closeModal('inc-modal')">Annuler</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+const APPTS = [
+  {id:1,num:'A1',etage:'RDC',surface:65,proprio:'Mohammed Alami',tel:'06 12 34 56 78',statut:'payé',charges:600},
+  {id:2,num:'A2',etage:'RDC',surface:70,proprio:'Fatima Benali',tel:'06 23 45 67 89',statut:'payé',charges:650},
+  {id:3,num:'A3',etage:'RDC',surface:55,proprio:'Ahmed Chraibi',tel:'06 34 56 78 90',statut:'retard',charges:500},
+  {id:4,num:'A4',etage:'RDC',surface:80,proprio:'Zineb Daoudi',tel:'06 45 67 89 01',statut:'payé',charges:750},
+  {id:5,num:'B1',etage:'1er',surface:65,proprio:'Omar Ennaji',tel:'06 56 78 90 12',statut:'retard',charges:600},
+  {id:6,num:'B2',etage:'1er',surface:70,proprio:'Samira Fassi',tel:'06 67 89 01 23',statut:'payé',charges:650},
+  {id:7,num:'B3',etage:'1er',surface:55,proprio:'Khalid Ghali',tel:'06 78 90 12 34',statut:'partiel',charges:500},
+  {id:8,num:'B4',etage:'1er',surface:80,proprio:'Nadia Hajji',tel:'06 89 01 23 45',statut:'payé',charges:750},
+  {id:9,num:'C1',etage:'2e',surface:65,proprio:'Younes Idrissi',tel:'06 90 12 34 56',statut:'payé',charges:600},
+  {id:10,num:'C2',etage:'2e',surface:70,proprio:'Laila Jabri',tel:'06 01 23 45 67',statut:'payé',charges:650},
+  {id:11,num:'C3',etage:'2e',surface:55,proprio:'Hassan Khatib',tel:'06 12 34 56 79',statut:'retard',charges:500},
+  {id:12,num:'C4',etage:'2e',surface:80,proprio:'Meriem Lahlou',tel:'06 23 45 67 90',statut:'payé',charges:750},
+  {id:13,num:'D1',etage:'3e',surface:65,proprio:'Rachid Mansouri',tel:'06 34 56 78 91',statut:'payé',charges:600},
+  {id:14,num:'D2',etage:'3e',surface:70,proprio:'Sofia Naoui',tel:'06 45 67 89 02',statut:'partiel',charges:650},
+  {id:15,num:'D3',etage:'3e',surface:55,proprio:'Tariq Ouali',tel:'06 56 78 90 13',statut:'payé',charges:500},
+  {id:16,num:'D4',etage:'3e',surface:80,proprio:'Amina Rachidi',tel:'06 67 89 01 24',statut:'payé',charges:750},
+  {id:17,num:'E1',etage:'4e',surface:65,proprio:'Brahim Saidi',tel:'06 78 90 12 35',statut:'retard',charges:600},
+  {id:18,num:'E2',etage:'4e',surface:70,proprio:'Houda Tazi',tel:'06 89 01 23 46',statut:'payé',charges:650},
+  {id:19,num:'E3',etage:'4e',surface:55,proprio:'Imane Ustad',tel:'06 90 12 34 57',statut:'payé',charges:500},
+  {id:20,num:'E4',etage:'4e',surface:80,proprio:'Jawad Vassel',tel:'06 01 23 45 68',statut:'payé',charges:750},
+  {id:21,num:'F1',etage:'5e',surface:95,proprio:'Kenza Wafai',tel:'06 12 34 56 80',statut:'payé',charges:900},
+];
+
+let paiements = [
+  {apt:'A1',proprio:'Mohammed Alami',mois:'Mai',montant:600,statut:'payé',date:'13/05'},
+  {apt:'A2',proprio:'Fatima Benali',mois:'Mai',montant:650,statut:'payé',date:'12/05'},
+  {apt:'B3',proprio:'Khalid Ghali',mois:'Mai',montant:250,statut:'partiel',date:'10/05'},
+];
+
+let depenses = [
+  {desc:'Salaire gardien',cat:'Gardiennage',montant:2500,date:'01/05'},
+  {desc:'Facture électricité',cat:'Électricité',montant:1200,date:'05/05'},
+  {desc:'Nettoyage escaliers',cat:'Entretien',montant:800,date:'08/05'},
+  {desc:'Réparation pompe',cat:'Réparations',montant:450,date:'10/05'},
+];
+
+let incidents = [
+  {zone:'Appartement C3',desc:'Infiltration humidité plafond',priorite:'haute',date:'05/05',statut:'en cours'},
+  {zone:'Parking',desc:'Portail automatique bloqué',priorite:'moyenne',date:'08/05',statut:'en cours'},
+  {zone:'Escaliers B',desc:'Ampoule grillée couloir',priorite:'faible',date:'02/05',statut:'ouvert'},
+];
+
+let currentUser = null;
+let deferredInstall = null;
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstall = e;
+  document.getElementById('install-banner').classList.add('visible');
+});
+
+function installApp() {
+  if (deferredInstall) {
+    deferredInstall.prompt();
+    deferredInstall.userChoice.then(() => {
+      document.getElementById('install-banner').classList.remove('visible');
+      deferredInstall = null;
+    });
+  }
+}
+
+document.getElementById('login-role').addEventListener('change', function() {
+  const wrap = document.getElementById('proprio-select-wrap');
+  wrap.style.display = this.value === 'proprio' ? 'block' : 'none';
+});
+
+(function buildLoginApts() {
+  const sel = document.getElementById('login-apt');
+  sel.innerHTML = APPTS.map(a => `<option value="${a.id}">Apt. ${a.num} — ${a.proprio}</option>`).join('');
+})();
+
+function doLogin() {
+  const role = document.getElementById('login-role').value;
+  const pwd = document.getElementById('login-pwd').value;
+  if (role === 'syndic' && pwd !== '1234') { toast('❌ Code incorrect'); return; }
+  if (role === 'proprio' && pwd !== '0000') { toast('❌ Code incorrect'); return; }
+
+  if (role === 'syndic') {
+    currentUser = { role: 'syndic', name: 'Syndic' };
+  } else {
+    const aptId = parseInt(document.getElementById('login-apt').value);
+    const apt = APPTS.find(a => a.id === aptId);
+    currentUser = { role: 'proprio', name: apt.proprio, apt };
+  }
+
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app-header').style.display = 'flex';
+  document.getElementById('app-content').style.display = 'block';
+  document.getElementById('bottom-nav').style.display = 'flex';
+
+  document.getElementById('role-chip').textContent = role === 'syndic' ? 'Syndic' : 'Propriétaire';
+  document.getElementById('user-avatar').textContent = currentUser.name[0].toUpperCase();
+  document.getElementById('header-sub').textContent = role === 'syndic' ? '21 appartements · Mai 2025' : 'Apt. ' + currentUser.apt.num + ' · Mai 2025';
+
+  if (role === 'proprio') {
+    document.getElementById('nav-tresorerie').style.display = 'none';
+    document.getElementById('syndic-pay-form').style.display = 'none';
+  }
+
+  buildAptGrid();
+  populatePayApt();
+  renderAll();
+}
+
+function logout() {
+  if (!confirm('Se déconnecter ?')) return;
+  currentUser = null;
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app-header').style.display = 'none';
+  document.getElementById('app-content').style.display = 'none';
+  document.getElementById('bottom-nav').style.display = 'none';
+  document.getElementById('login-pwd').value = '';
+}
+
+function showTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+function fmt(n) {
+  return Math.round(n).toLocaleString('fr-MA') + ' MAD';
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openDepenseModal() { openModal('dep-modal'); }
+function openIncidentModal() { openModal('inc-modal'); }
+
+function renderAll() {
+  renderDashboard();
+  renderPaiements();
+  renderDepenses();
+  renderIncidents();
+}
+
+function renderDashboard() {
+  const paid = APPTS.filter(a => a.statut === 'payé');
+  const late = APPTS.filter(a => a.statut === 'retard' || a.statut === 'partiel');
+  const totalPaid = paid.reduce((s, a) => s + a.charges, 0);
+  const taux = Math.round(paid.length / 21 * 100);
+  const totalDep = depenses.reduce((s, d) => s + d.montant, 0);
+  const openInc = incidents.filter(i => i.statut !== 'résolu');
+
+  document.getElementById('s-percu').textContent = (totalPaid / 1000).toFixed(1) + 'k';
+  document.getElementById('s-percu-m').textContent = paid.length + '/21 · ' + taux + '%';
+  document.getElementById('s-prog').style.width = taux + '%';
+  document.getElementById('s-solde').textContent = ((totalPaid - totalDep + 8500) / 1000).toFixed(1) + 'k';
+  document.getElementById('s-inc').textContent = openInc.length;
+  document.getElementById('s-inc-m').textContent = openInc.filter(i => i.priorite === 'haute').length + ' haute prio.';
+  document.getElementById('s-late').textContent = late.length;
+
+  const lateCard = document.getElementById('late-card');
+  lateCard.style.display = late.length ? 'block' : 'none';
+  document.getElementById('late-list').innerHTML = late.map(a => `
+    <div class="list-item">
+      <div class="list-dot" style="background:${a.statut === 'retard' ? 'var(--red)' : 'var(--amber)'}"></div>
+      <div class="list-main">
+        <div class="list-title">Apt. ${a.num} — ${a.proprio.split(' ')[0]}</div>
+        <div class="list-sub">${a.statut === 'retard' ? 'Aucun paiement' : 'Paiement partiel'}</div>
+      </div>
+      <div class="list-right">
+        <div class="list-amount" style="color:${a.statut === 'retard' ? 'var(--red)' : 'var(--amber)'}">${fmt(a.charges)}</div>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('event-list').innerHTML = `
+    <div class="list-item">
+      <div class="list-dot" style="background:var(--green-light)"></div>
+      <div class="list-main"><div class="list-title">Paiement — Apt. A1</div><div class="list-sub">Mohammed Alami</div></div>
+      <div class="list-right"><div class="list-amount">600 MAD</div><div class="list-date">13/05</div></div>
+    </div>
+    <div class="list-item">
+      <div class="list-dot" style="background:var(--red)"></div>
+      <div class="list-main"><div class="list-title">Incident signalé — C3</div><div class="list-sub">Infiltration humidité</div></div>
+      <div class="list-right"><div class="list-date">05/05</div></div>
+    </div>
+    <div class="list-item">
+      <div class="list-dot" style="background:var(--amber)"></div>
+      <div class="list-main"><div class="list-title">Paiement partiel — B3</div><div class="list-sub">Khalid Ghali</div></div>
+      <div class="list-right"><div class="list-amount">250 MAD</div><div class="list-date">10/05</div></div>
+    </div>`;
+}
+
+function buildAptGrid() {
+  const grid = document.getElementById('apt-grid');
+  grid.innerHTML = APPTS.map(a => `
+    <div class="apt-cell ${a.statut === 'payé' ? 'paid' : a.statut === 'partiel' ? 'partial' : 'late'}" onclick="showApt(${a.id})">
+      <div class="apt-num">${a.num}</div>
+      <div class="apt-name">${a.proprio.split(' ')[0]}</div>
+      <div class="apt-dot" style="background:${a.statut === 'payé' ? 'var(--green-light)' : a.statut === 'partiel' ? 'var(--amber)' : 'var(--red)'}"></div>
+    </div>`).join('');
+}
+
+function showApt(id) {
+  const a = APPTS.find(x => x.id === id);
+  const isSyndic = currentUser.role === 'syndic';
+  document.getElementById('apt-modal-title').textContent = `Apt. ${a.num} — ${a.etage}`;
+  document.getElementById('apt-modal-body').innerHTML = `
+    <div class="list-item"><div class="list-main"><div class="list-sub">Propriétaire</div><div class="list-title">${a.proprio}</div></div></div>
+    ${isSyndic ? `<div class="list-item"><div class="list-main"><div class="list-sub">Téléphone</div><div class="list-title">${a.tel}</div></div></div>` : ''}
+    <div class="list-item"><div class="list-main"><div class="list-sub">Surface</div><div class="list-title">${a.surface} m²</div></div></div>
+    <div class="list-item"><div class="list-main"><div class="list-sub">Charges mensuelles</div><div class="list-title">${fmt(a.charges)}</div></div></div>
+    <div class="list-item"><div class="list-main"><div class="list-sub">Statut mai 2025</div><div class="list-title"><span class="badge ${a.statut === 'payé' ? 'b-green' : a.statut === 'partiel' ? 'b-amber' : 'b-red'}">${a.statut}</span></div></div></div>`;
+  openModal('apt-modal');
+}
+
+function populatePayApt() {
+  const sel = document.getElementById('pay-apt');
+  if (currentUser.role === 'syndic') {
+    sel.innerHTML = APPTS.map(a => `<option value="${a.id}">Apt. ${a.num} — ${a.proprio}</option>`).join('');
+  } else {
+    sel.innerHTML = `<option value="${currentUser.apt.id}">Apt. ${currentUser.apt.num} — ${currentUser.apt.proprio}</option>`;
+  }
+}
+
+function enregistrerPaiement() {
+  const aptId = parseInt(document.getElementById('pay-apt').value);
+  const apt = APPTS.find(a => a.id === aptId);
+  const montant = parseFloat(document.getElementById('pay-amount').value);
+  const mois = document.getElementById('pay-month').value;
+  if (!montant || montant <= 0) { toast('⚠ Saisir un montant'); return; }
+  const today = new Date();
+  const date = ('0' + today.getDate()).slice(-2) + '/' + ('0' + (today.getMonth() + 1)).slice(-2);
+  paiements.unshift({ apt: apt.num, proprio: apt.proprio, mois, montant, statut: montant >= apt.charges ? 'payé' : 'partiel', date });
+  apt.statut = montant >= apt.charges ? 'payé' : 'partiel';
+  document.getElementById('pay-amount').value = '';
+  buildAptGrid();
+  renderAll();
+  toast('✓ Paiement enregistré');
+}
+
+function renderPaiements() {
+  const list = currentUser.role === 'proprio'
+    ? paiements.filter(p => p.apt === currentUser.apt.num)
+    : paiements;
+  document.getElementById('paiements-list').innerHTML = list.length ? list.map(p => `
+    <div class="list-item">
+      <div class="list-dot" style="background:${p.statut === 'payé' ? 'var(--green-light)' : 'var(--amber)'}"></div>
+      <div class="list-main">
+        <div class="list-title">Apt. ${p.apt} — ${p.mois}</div>
+        <div class="list-sub">${p.proprio}</div>
+      </div>
+      <div class="list-right">
+        <div class="list-amount">${fmt(p.montant)}</div>
+        <div class="list-date">${p.date}</div>
+      </div>
+    </div>`).join('') : '<div style="color:var(--text3);font-size:13px;text-align:center;padding:1rem;">Aucun paiement</div>';
+}
+
+function ajouterDepense() {
+  const desc = document.getElementById('dep-desc').value.trim();
+  const montant = parseFloat(document.getElementById('dep-amount').value);
+  const cat = document.getElementById('dep-cat').value;
+  if (!desc || !montant) { toast('⚠ Remplir tous les champs'); return; }
+  const today = new Date();
+  const date = ('0' + today.getDate()).slice(-2) + '/' + ('0' + (today.getMonth() + 1)).slice(-2);
+  depenses.unshift({ desc, cat, montant, date });
+  document.getElementById('dep-desc').value = '';
+  document.getElementById('dep-amount').value = '';
+  closeModal('dep-modal');
+  renderDepenses();
+  renderDashboard();
+  toast('✓ Dépense ajoutée');
+}
+
+function renderDepenses() {
+  const totalDep = depenses.reduce((s, d) => s + d.montant, 0);
+  const totalRec = APPTS.filter(a => a.statut === 'payé').reduce((s, a) => s + a.charges, 0);
+  document.getElementById('t-rec').textContent = (totalRec / 1000).toFixed(1) + 'k';
+  document.getElementById('t-dep').textContent = (totalDep / 1000).toFixed(1) + 'k';
+  document.getElementById('t-sol').textContent = ((totalRec - totalDep) / 1000).toFixed(1) + 'k';
+  document.getElementById('depenses-list').innerHTML = depenses.map(d => `
+    <div class="list-item">
+      <div class="list-main">
+        <div class="list-title">${d.desc}</div>
+        <div class="list-sub"><span class="badge b-blue">${d.cat}</span></div>
+      </div>
+      <div class="list-right">
+        <div class="list-amount" style="color:var(--red)">-${fmt(d.montant)}</div>
+        <div class="list-date">${d.date}</div>
+      </div>
+    </div>`).join('');
+}
+
+function signalerIncident() {
+  const zone = document.getElementById('inc-zone').value;
+  const desc = document.getElementById('inc-desc').value.trim();
+  const priorite = document.getElementById('inc-priority').value;
+  if (!desc) { toast('⚠ Décrire l\'incident'); return; }
+  const today = new Date();
+  const date = ('0' + today.getDate()).slice(-2) + '/' + ('0' + (today.getMonth() + 1)).slice(-2);
+  incidents.unshift({ zone, desc, priorite, date, statut: 'ouvert' });
+  document.getElementById('inc-desc').value = '';
+  closeModal('inc-modal');
+  renderIncidents();
+  renderDashboard();
+  toast('✓ Incident signalé');
+}
+
+function resoudreIncident(i) {
+  incidents[i].statut = 'résolu';
+  renderIncidents();
+  renderDashboard();
+  toast('✓ Incident résolu');
+}
+
+function renderIncidents() {
+  const isSyndic = currentUser.role === 'syndic';
+  document.getElementById('incidents-list').innerHTML = incidents.map((inc, i) => `
+    <div class="card" style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+        <div>
+          <span class="badge ${inc.priorite === 'haute' ? 'b-red' : inc.priorite === 'moyenne' ? 'b-amber' : 'b-blue'}">${inc.priorite}</span>
+          <span class="badge ${inc.statut === 'résolu' ? 'b-green' : inc.statut === 'en cours' ? 'b-amber' : 'b-blue'}" style="margin-left:6px;">${inc.statut}</span>
+        </div>
+        <span style="font-size:12px;color:var(--text3);">${inc.date}</span>
+      </div>
+      <div style="font-size:14px;font-weight:500;">${inc.zone}</div>
+      <div style="font-size:13px;color:var(--text2);margin-top:4px;">${inc.desc}</div>
+      ${isSyndic && inc.statut !== 'résolu' ? `<button class="btn btn-green" style="margin-top:10px;padding:8px;" onclick="resoudreIncident(${i})">✓ Marquer résolu</button>` : ''}
+    </div>`).join('');
+}
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
